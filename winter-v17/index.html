@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#061532">
 <title>星星邮局 · 圣诞夜 · 雪村游乐场</title>
 <link rel="preload" href="./script.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=18">
 </head>
 <body data-scene="home">
 <div id="loading" role="status">正在点亮雪村…</div>
@@ -72,10 +72,10 @@
 </div>
 <div id="hint"><svg><use href="#mouse"/></svg>WASD 移动  ·  拖动环顾四周</div>
 </div>
-<aside id="monitor" hidden><video id="cam" autoplay playsinline muted></video><div id="state"></div><button id="recenter">重设手势中心</button><button class="circle stop" aria-label="关闭摄像头"><svg><use href="#close"/></svg></button></aside>
+<aside id="monitor" hidden><video id="cam" autoplay playsinline muted></video><div id="state"></div><div id="waveGuide">← 互动　拍照 →</div><button id="recenter">重设手势中心</button><button class="circle stop" aria-label="关闭摄像头"><svg><use href="#close"/></svg></button></aside>
 
 <div id="toast" role="status"></div>
 <dialog id="modal"><button id="dismiss" class="circle" aria-label="关闭"><svg><use href="#close"/></svg></button><section id="body"></section></dialog>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=18"></script>
 </body>
 </html>

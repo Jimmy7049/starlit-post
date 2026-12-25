@@ -474,20 +474,6 @@ body:is(.moving,.indoors,[data-scene=tree],:has(#loading),:has(#route:not([hidde
 #outing #playPark:hover,#outing #store:hover,#outing #sled:hover{background:#fff3c9;color:#442a14;border-radius:21px}
 #outing button:hover b{color:inherit}
 body:is(.moving,.indoors,[data-scene=tree],:has(#loading),:has(#monitor:not([hidden]))) #outing,body:not(.sled):has(#route:not([hidden])) #outing,#outing:has(#lap:not([hidden])) :is(#playPark,#store),body:has(#route:not([hidden])) #outing :is(#playPark,#store){display:none}
-@media(max-width:700px) and (orientation:portrait){
- #outing{bottom:calc(max(3vh,env(safe-area-inset-bottom),14px) + 119px);left:31%;right:3%;translate:none;justify-content:space-evenly;gap:1px;border-radius:19px;padding:4px}
- #outing #playPark,#outing #store,#outing #sled,#outing #lap{padding:4px 3px;min-width:30%;font-size:clamp(11px,3.3vw,14px);height:58px;gap:3px;flex-direction:column;border-radius:14px}
- #outing #store{border:0;position:relative}
- #outing #store svg{display:none}
- #outing #store b{font-size:13px;order:-1;height:19px;line-height:19px}
- #outing #sled,#outing #lap{display:flex;justify-content:center}
- body.sled #outing{bottom:calc(max(3vh,env(safe-area-inset-bottom),14px) + 120px)}
-}
-@media(max-height:560px) and (orientation:landscape){
- #outing{left:auto;right:3%;translate:0;bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column;border-radius:19px;align-items:stretch}
- #outing #playPark,#outing #store,#outing #sled,#outing #lap{font-size:12px;height:34px;padding:0 8px;gap:4px;border:0}
- #outing #store svg{display:none}
-}
 body #mixer{width:min(332px,94vw);padding:16px 18px;border-radius:22px;gap:11px;background:linear-gradient(140deg,#143553fa,#09172efa);border:1px solid #fff3;box-shadow:0 12px 50px #04162d55;max-height:calc(100dvh - 102px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
 body.exploring #mixer:not(:focus-within){opacity:1}
 .radioHead,.radioFiles,.radioKeys{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -504,12 +490,33 @@ body.exploring #mixer:not(:focus-within){opacity:1}
 #hits summary{cursor:pointer}
 #hits a{display:flex;align-items:center;justify-content:space-between;padding:8px 1px;color:#f3f9ff}
 #hits a span{font-size:12px;color:#bcd7eb}
-@media(min-width:701px) and (min-height:561px){
- body.sled #outing{left:auto;right:4vw;bottom:29%;translate:0}
-}
 @media(max-width:700px) and (orientation:portrait){
  body[data-scene=home] #stick{width:min(23vw,94px);height:min(23vw,94px);left:4%;bottom:calc(max(3vh,env(safe-area-inset-bottom),14px) + 154px - min(11.5vw,47px))}
  body.sled[data-scene=home] #stick{bottom:calc(41% - min(11.5vw,47px))}
- body.sled #outing{bottom:calc(41% - 35px);left:auto;width:fit-content;right:4%;gap:6px}
- body.sled #outing #sled,body.sled #outing #lap{padding:5px 12px}
 }
+#outing{left:auto;right:max(2vw,10px,env(safe-area-inset-right));top:54%;bottom:auto;translate:0 -50%;flex-direction:column;gap:3px;padding:5px;border-radius:23px}
+#outing :is(#playPark,#store,#sled,#lap){display:flex;justify-content:center;flex-direction:column;width:75px;height:71px;padding:0;gap:4px;border:0;border-radius:18px;font-size:14px}
+#outing #store svg{display:none}
+#outing #store b{order:-1;font-size:16px;color:#ffdc86}
+#outing #store:hover b{color:inherit}
+#outing button svg{width:23px;height:23px}
+#outing #store:after{content:"";position:absolute;bottom:33%;width:55%;height:1px;background:#fff3}
+#monitor #cam{object-fit:contain;background:#071423}
+body:has(#gesture[title="取消开启"]) #recenter{display:none}
+@media(max-width:700px),(max-height:560px){
+ #outing{padding:3px;gap:2px;border-radius:18px;right:max(9px,env(safe-area-inset-right))}
+ #outing :is(#playPark,#store,#sled,#lap){width:58px;height:clamp(48px,8vh,60px);gap:2px;font-size:12px;border-radius:15px}
+ #outing button svg{width:19px;height:19px}
+ #outing #store b{font-size:14px}
+ #monitor{width:124px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #outing{top:min(64%,calc(100% - 210px))}
+}
+@media(max-height:400px){
+ #outing{top:56%}
+ #monitor{width:110px}
+}
+#quickWave{display:block;margin:13px auto 0;padding:9px 15px;color:#ffe1a0;font-size:14px}
+#monitor.wave #recenter,#waveGuide{display:none}
+#monitor.wave #waveGuide{display:block;color:#ffe1a0;padding:5px 0;border-top:1px solid #ffffff38;font-size:12px}

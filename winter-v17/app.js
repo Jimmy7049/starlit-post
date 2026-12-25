@@ -9,8 +9,8 @@ import {festival,trails} from './games.js';
 import {plan,stops} from './atlas.js';
 import {keepsake,releaseWish} from './keepsake.js';
 import {world} from './world.js';
-import {media} from './hand.js';
-import {cardModal} from './card.js';
+import {media} from './hand.js?v=18';
+import {cardModal} from './card.js?v=18';
 const $=id=>document.getElementById(id),icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const doc=document.body,modal=$('modal'),enter=$('enter'),gesture=$('gesture');
 let scene='home',moving=false,spread=false,cleanup=null,toastTimer,ignoreUntil=0;
@@ -194,6 +194,7 @@ function render(){
   if(gesture.parentNode!==enter.parentNode)side.after(gesture);
   gesture.className='pill glass';gesture.removeAttribute('aria-label');gesture.title=gestureName;gesture.innerHTML=icon('hand')+gestureName
  }
+ if(media.simple)hint='对着预览两侧挥手 · 左边互动，右边拍照';
  $('hint').innerHTML=icon(media.active||touch?'hand':'mouse')+hint;
  $('greet').textContent=title;
 }
@@ -247,6 +248,7 @@ function gestureAction(sign){
  if(modal.open&&sign==='open'&&$('sealnow')){$('sealnow').click();return true}
  if(moving||modal.open)return true;
  if(performance.now()<ignoreUntil)return false;
+ if(sign==='interact'){if(!walk.walking)advance();return true}
  if(sign==='victory'){if(!walk.walking)shutter();return true}
  if(scene==='tree')scatter(sign==='open');
  else if(world.area==='santa'&&!walk.walking&&sign==='open')photo();
@@ -255,14 +257,20 @@ function gestureAction(sign){
 function stop(){media.stop();world.track(null);render()}
 gesture.onclick=()=>{
  if(media.active||media.loading){stop();return}
- show(`<h2>双手漫游</h2><p>手机建议横放支稳，让双手和手腕都进入前置镜头。左手提灯，右手控制行走和推门。</p><p><b>右手握拳</b>　前进，左右移拳转向，放低到画面底部后退。松开停步。比 V 拍摄风景。</p><p><b>右手张掌</b>　靠近门时，向镜头轻推或停留约半秒。在星光树前张掌散开，握拳聚拢。</p><p>壁炉旁双手张掌烤火，圣诞老人身边右手张掌合影。摄像头画面只在本机识别。随时点预览右上角关闭。</p><div class="row"><button id="cancel" class="pill glass">暂不开启</button><button id="allow" class="pill gold">开启摄像头</button></div>`);
+ show(`<h2>手势漫游</h2><p>手机单手也能玩，任一只手都能当右手用。首次开启需下载约 12 MB，请等到出现「已就绪」再抬手。左手提灯，右手控制行走和推门。</p><p><b>右手握拳</b>　前进，左右移拳转向，放低到画面底部后退。松开停步。比 V 拍摄风景。</p><p><b>右手张掌</b>　靠近门时，向镜头轻推或停留约半秒。在星光树前张掌散开，握拳聚拢。</p><p>壁炉旁双手张掌烤火，圣诞老人身边右手张掌合影。摄像头画面只在本机识别。随时点预览右上角关闭。</p><div class="row"><button id="cancel" class="pill glass">暂不开启</button><button id="allow" class="pill gold">开启摄像头</button></div><button id="quickWave">简易挥手 · 免下载模型</button>`);
  $('cancel').onclick=()=>modal.close();
- $('allow').onclick=()=>{
-  modal.close();media.track(gestureAction,world.track,err=>{
-   stop();toast(err.name==='NotAllowedError'?'相机未授权 · 摇杆或 WASD 移动，点推门或按 E，按 P 拍照。':'可用摇杆或 WASD 移动，点推门或按 E，按 P 拍照。')
-  });render()
- }
+ $('allow').onclick=()=>startHands();$('quickWave').onclick=()=>startHands(true)
 };
+function startHands(quick=false){
+ modal.close();
+ media.track(gestureAction,world.track,err=>{
+  stop();
+  if(modal.open){toast(err.message);return}
+  show('<h2 id="handIssue"></h2><p>可以直接用摇杆移动，滑动转向，点拍照留影。微信里反复失败时，试试用 Safari 或系统浏览器打开原链接。</p><div class="row"><button id="manual" class="pill glass">继续逛雪村</button><button id="retry" class="pill gold">重试手势</button></div>');
+  $('handIssue').textContent=err.message;
+  $('manual').onclick=()=>modal.close();$('retry').onclick=()=>startHands()
+ },quick);render()
+}
 document.querySelector('.stop').onclick=stop;window.addEventListener('pagehide',stop);
 $('return').onclick=()=>scene==='tree'?setScene('home'):go('exit');enter.onclick=advance;
 const stage=$('world');let drag;
