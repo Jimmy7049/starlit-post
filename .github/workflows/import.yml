@@ -62,8 +62,9 @@ jobs:
           4e70eaf8063e hands/hands_solution_wasm_bin.wasm'''.splitlines()
           def copy(row):
               digest, name = row.split()
-              url = 'https://starlit-post-1225-jm.fruitfulmochi130.chatgpt.site/' + name
+              url = 'https://starlit-post-1225-jm.fruitfulmochi130.chatgpt.site/' + ('' if name == 'index.html' else name)
               data = subprocess.check_output(['curl','-fsS','--retry','2','--max-time','60',url]) if digest != 'e3b0c44298fc' else b''
+              if name == 'index.html': data = data.split(b'<script>(function(){')[0].split(b'</body>')[0] + b'</body>\n</html>\n'
               if not hashlib.sha256(data).hexdigest().startswith(digest): raise ValueError(name)
               pathlib.Path(name).write_bytes(data)
               print('Verified', name)
