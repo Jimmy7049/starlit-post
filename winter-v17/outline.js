@@ -35,7 +35,8 @@ export function outline(frame,background){
   rows[y]={runs,count,x:sum/Math.max(1,count)};
   if(count>palm){palm=count;cy=y;cx=rows[y].x}
  }
- if(palm<14||palm>65||cx<9||cx>103||cy-top<5)return null;
+ if(palm<14||palm>65||cx<9||cx>103)return null;
+ if(cy-top<5&&rows[bottom].count>palm*.82)return null;
  // Count separated fingers above the first broad band of the palm.
  const votes=[0,0,0,0];let base=cy;
  for(let y=top;y<cy;y++){
@@ -47,5 +48,5 @@ export function outline(frame,background){
  const sign=votes[3]>=3?'open':votes[2]>=4&&height>palm*.39?'victory':
    height<palm*.34&&votes[2]<3&&bottom-top>palm*.64?'fist':'rest';
  const open=sign==='open',v=sign==='victory';
- return {local:true,x:cx/n,y:Math.min(.74,(base+palm*.36)/n),angle:0,width:palm/n*.65,sign,tilt:0,thumb:open?1:0,separation:open?.9:.35,fingers:[+(open||v),+(open||v),+open,+open]}
+ return {local:true,x:cx/n,y:Math.min(.74,(base+palm*.36)/n),angle:0,width:palm/n*.65,sign,tilt:0,thumb:open?1:0,separation:open ? .9 : .35,fingers:[+(open||v),+(open||v),+open,+open]}
 }
