@@ -1,0 +1,75 @@
+name: Import Starlit Post v0.4
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and import static files
+        run: |
+          test ! -e index.html
+          mkdir -p hands
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          import hashlib, pathlib, subprocess
+          files = '''4e0139a34935 app.js
+          b2913e656acc arms.js
+          b40930bbcf80 assemblyscript-LICENSE.txt
+          00a322083881 atlas.js
+          f6fd6d0320f8 atmosphere.js
+          32e09f3def15 cabin.js
+          dba273e1c51e card.js
+          5cbc8d58be96 engine.js
+          5a076b8082de fir.webp
+          a2e7ddc95744 fire.js
+          822888c799cb gpu.js
+          75368fe8ff3e great-vibes-LICENSE.txt
+          ebf3b0d6d73c hand.js
+          ded8f4c6db1d index.html
+          43aa9b932b8c inside.png
+          ce0d1484735a keepsake.js
+          6cf799c55cba materials.webp
+          21135471dd52 nocturne.mp3
+          89fca7efe34e polar.webp
+          68cf00f31bcf poses.js
+          721574723bd8 raster.wasm
+          c59dc73d29da script.woff2
+          e9e93aff653b style.css
+          5521b1be90e0 textures.js
+          852e0e869916 three-LICENSE.txt
+          3e690ac7d180 three.js
+          7762b5ba56ba village.js
+          216a15ca4c85 walk.js
+          773ab27ec019 world.js
+          8e57578ce4fd wreath.webp
+          cfc7749b96f6 hands/LICENSE.txt
+          d7fde8ac11f8 hands/hand_landmark_lite.tflite
+          ab76c4215fca hands/hands.binarypb
+          a68b21c9553d hands/hands.js
+          bdce7b66bfc5 hands/hands_solution_packed_assets.data
+          d05c073a62a0 hands/hands_solution_packed_assets_loader.js
+          e3b0c44298fc hands/hands_solution_simd_wasm_bin.data
+          7720172e0775 hands/hands_solution_simd_wasm_bin.js
+          78ef7eb86ebc hands/hands_solution_simd_wasm_bin.wasm
+          2e1faa9965a8 hands/hands_solution_wasm_bin.js
+          4e70eaf8063e hands/hands_solution_wasm_bin.wasm'''.splitlines()
+          def copy(row):
+              digest, name = row.split()
+              url = 'https://starlit-post-1225-jm.fruitfulmochi130.chatgpt.site/' + name
+              data = subprocess.check_output(['curl','-fsS','--retry','2','--max-time','60',url]) if digest != 'e3b0c44298fc' else b''
+              if not hashlib.sha256(data).hexdigest().startswith(digest): raise ValueError(name)
+              pathlib.Path(name).write_bytes(data)
+              print('Verified', name)
+          with ThreadPoolExecutor(5) as pool: list(pool.map(copy, files))
+          PY
+          touch .nojekyll
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish Starlit Post v0.4 static files'
+          git push origin HEAD:main
