@@ -1,0 +1,36 @@
+/* Star Post Office V0.5 visual pass — original materials and scene retained */
+:root{--v05-blue:#071b34;--v05-ice:#b9d8e9;--v05-amber:#ffd18a}
+#title{top:12.8%;filter:drop-shadow(0 8px 26px #06142688)}
+h1{font-size:min(6.1vw,8.2vh);letter-spacing:.012em;text-shadow:0 2px 4px #061426,0 0 16px #d7e9ff48,0 0 34px #ffca8250;-webkit-text-stroke:.2px}
+.sub{margin-top:.8vh}
+#gloves{transform:scale(.73);transform-origin:50% 100%;opacity:.88;filter:drop-shadow(0 7px 18px #020b1b70);transition:opacity .35s,transform .35s}
+body.exploring #gloves{opacity:.64;transform:scale(.64);filter:drop-shadow(0 5px 12px #020b1b55)}
+body.indoors #gloves{opacity:.78;transform:scale(.7)}
+#night{background:
+ radial-gradient(ellipse 72% 36% at 51% 18%,#2c91a344,transparent 70%),
+ radial-gradient(ellipse 64% 34% at 18% 34%,#367b9a22,transparent 72%),
+ radial-gradient(ellipse at 50% 78%,#e4a45c22,transparent 42%),
+ linear-gradient(180deg,#06132935 0%,#061a35a8 58%,#07152bd9 100%)}
+#night:before{content:"";position:absolute;inset:-18% -10% 42%;pointer-events:none;opacity:.38;
+ background:
+ radial-gradient(ellipse 38% 20% at 22% 42%,#7dd9c544 0%,transparent 72%),
+ radial-gradient(ellipse 45% 24% at 61% 25%,#5caccb38 0%,transparent 74%),
+ radial-gradient(ellipse 30% 18% at 82% 48%,#a1d9c52a 0%,transparent 75%);
+ filter:blur(28px);mix-blend-mode:screen;animation:v05-aurora 26s ease-in-out infinite alternate}
+#night:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.2;
+ background:linear-gradient(180deg,transparent 45%,#071a31aa 100%),radial-gradient(ellipse at 50% 50%,transparent 45%,#020a1c70 100%)}
+@keyframes v05-aurora{0%{transform:translate3d(-2%,1%,0) skewX(-7deg) scale(1);opacity:.22}50%{transform:translate3d(2%,-2%,0) skewX(4deg) scale(1.08);opacity:.48}100%{transform:translate3d(4%,1%,0) skewX(-3deg) scale(1.02);opacity:.3}}
+#shade{background:linear-gradient(180deg,#06132920 0%,transparent 24%,transparent 70%,#06132975 100%),radial-gradient(ellipse 100% 100%,transparent 52%,#020b1b45 100%)}
+#panel{bottom:max(3.4vh,env(safe-area-inset-bottom),16px)}
+#hint{font-size:13px;color:#e3edf5;letter-spacing:.045em;text-shadow:0 2px 8px #020b1dcc}
+#route{background:linear-gradient(110deg,#071d31df,#0c2a40df);border-color:#d8e8df55;box-shadow:0 7px 28px #020b1d55}
+.navitem,nav .circle,#return{background:linear-gradient(135deg,#102c47b8,#06172ab8);border-color:#e6f1f455;box-shadow:0 5px 18px #020b1d40}
+#monitor{background:#071b2deF;border-color:#d5e9e855}
+#sound{position:relative}
+#v05-volume{position:fixed;top:calc(max(3.65vh,env(safe-area-inset-top),20px) + 51px);right:var(--gutter);z-index:6;width:154px;padding:10px 12px;border:1px solid #e6efff55;border-radius:14px;background:#071b2dec;backdrop-filter:blur(16px);box-shadow:0 8px 24px #020b1b66;display:none;align-items:center;gap:8px}
+#v05-volume.open{display:flex}
+#v05-volume span{font-size:11px;color:#e6edf5;white-space:nowrap}
+#v05-volume input{width:100%;accent-color:#f3c987}
+@media(max-width:800px){#title{top:11.8%}h1{font-size:min(8vw,7vh)}#gloves{transform:scale(.61);opacity:.8}body.exploring #gloves{transform:scale(.55);opacity:.55}#v05-volume{right:13px;top:calc(max(3.65vh,env(safe-area-inset-top),20px) + 44px)}}
+@media(orientation:landscape) and (max-height:520px){#title{top:13%}h1{font-size:min(5.4vw,8vh)}#gloves{transform:scale(.55)}}
+@media(prefers-reduced-motion:reduce){#night:before{animation:none}}
