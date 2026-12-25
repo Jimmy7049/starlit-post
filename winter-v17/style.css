@@ -527,3 +527,10 @@ body:has(#gesture[title="取消开启"]) #recenter{display:none}
 #monitor.instant #recenter{display:block}
 #playPark[aria-busy=true]{opacity:.6}
 @media(max-height:450px){#monitor.instant{width:115px;top:56px}}
+
+/* Mobile-first reliability: camera gesture controls are hidden on touch devices. */
+@media (pointer:coarse), (max-width:760px){
+  #gesture,#monitor{display:none!important}
+  #panel .row{gap:0}
+  #panel .row #enter{min-width:min(78vw,260px)}
+}

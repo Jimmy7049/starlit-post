@@ -1,5 +1,5 @@
 import * as T from './three.js';
-import {engine} from './engine.js?v=19';
+import {engine} from './engine.js?v=20';
 import {walker,clamp,mix,delta} from './walk.js';
 import {arms} from './arms.js';
 const $=id=>document.getElementById(id),rand=Math.random,tau=Math.PI*2;

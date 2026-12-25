@@ -2,7 +2,7 @@
 import * as T from './three.js';
 export function gpu(mesh,images){
  const canvas=document.createElement('canvas');
- const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,failIfMajorPerformanceCaveat:true,premultipliedAlpha:true});
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,failIfMajorPerformanceCaveat:false,premultipliedAlpha:true});
  if(!gl)return null;
  const render=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
  const scene=new T.Scene(),mats=new Uint8Array(10*1048576);

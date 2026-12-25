@@ -1,4 +1,4 @@
-import {media} from './hand.js?v=19';
+import {media} from './hand.js?v=20';
 const $=id=>document.getElementById(id);
 
 const message='愿你惦念的人，今夜也有一盏灯在等。';

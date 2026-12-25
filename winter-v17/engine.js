@@ -12,12 +12,12 @@ function sprite(hex){
  g.addColorStop(0,'#fffbce');g.addColorStop(.09,hex+'dd');g.addColorStop(.2,hex+'65');g.addColorStop(.43,hex+'20');g.addColorStop(1,hex+'00');c.fillStyle=g;c.fillRect(0,0,96,96);return s
 }
 export async function engine(screen){
- const [result,assets]=await Promise.all([fetch('./raster.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b,{env:{abort(){throw Error('renderer')}}})),decor()]);
- const {instance}=result,veil=bloom();
+ const assets=await decor();
+ const veil=bloom();
  const loading=document.getElementById('loading');
  if(loading)loading.textContent='正在布置木屋…';
  await new Promise(r=>setTimeout(r,0));
- const lib=instance.exports,mesh=village(),ctx=screen.getContext('2d'),skyMap=assets.horizon;
+ const mesh=village(),ctx=screen.getContext('2d'),skyMap=assets.horizon;
  const background=document.createElement('canvas');background.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';screen.before(background);
  const skyCtx=background.getContext('2d',{alpha:false});let orientation='';
  const colors=[sprite('#ff942e'),sprite('#ff481d'),sprite('#ff9021'),sprite('#d6f6ff')];
@@ -32,6 +32,13 @@ export async function engine(screen){
  const images=materials(assets);
  let hardware=null;
  try{hardware=gpu(mesh,images)}catch(e){console.warn('Using software renderer',e)}
+ let lib=null;
+ if(!hardware){
+  const response=await fetch('./raster.wasm');
+  if(!response.ok)throw Error('renderer unavailable');
+  const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{env:{abort(){throw Error('renderer')}}});
+  lib=instance.exports;
+ }
  let wall,gate,atlas,matrix;
  function initSoftware(){
   if(wall)return;
