@@ -10,7 +10,7 @@ import {plan,stops} from './atlas.js';
 import {keepsake,releaseWish} from './keepsake.js';
 import {world} from './world.js?v=20';
 import {media} from './hand.js?v=20';
-import {cardModal} from './card.js?v=19';
+import {cardModal} from './card.js?v=20';
 const $=id=>document.getElementById(id),icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const doc=document.body,modal=$('modal'),enter=$('enter'),gesture=$('gesture');
 let scene='home',moving=false,spread=false,cleanup=null,toastTimer,ignoreUntil=0;
