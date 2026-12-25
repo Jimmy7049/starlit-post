@@ -34,3 +34,6 @@ body.indoors #gloves{opacity:.78;transform:scale(.7)}
 @media(max-width:800px){#title{top:11.8%}h1{font-size:min(8vw,7vh)}#gloves{transform:scale(.61);opacity:.8}body.exploring #gloves{transform:scale(.55);opacity:.55}#v05-volume{right:13px;top:calc(max(3.65vh,env(safe-area-inset-top),20px) + 44px)}}
 @media(orientation:landscape) and (max-height:520px){#title{top:13%}h1{font-size:min(5.4vw,8vh)}#gloves{transform:scale(.55)}}
 @media(prefers-reduced-motion:reduce){#night:before{animation:none}}
+
+#volumeToggle{position:relative}
+#volumeToggle:hover{background:#9364338c;border-color:#ffe6b3}
