@@ -27,7 +27,7 @@ async function camera(n){
 }
 // Download the large assets concurrently and report actual bytes received.
 async function prepare(n,signal,urls){
- const simd=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,7,0,65,0,253,15,26,11]));
+ const simd=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,9,1,7,0,65,0,253,15,26,11]));
  const files={'hand_landmark_lite.tflite':2071408,'hands_solution_packed_assets.data':4326731,
   [simd?'hands_solution_simd_wasm_bin.wasm':'hands_solution_wasm_bin.wasm']:simd?6026259:5917209};
  const total=Object.values(files).reduce((a,b)=>a+b);
