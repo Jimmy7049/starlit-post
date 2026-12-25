@@ -1,3 +1,4 @@
+import {outline} from './outline.js';
 import {assign} from "./poses.js";
 const cam=document.getElementById('cam'),monitor=document.getElementById('monitor'),state=document.getElementById('state');
 const mobile=!!globalThis.matchMedia?.('(pointer:coarse),(max-width:950px)').matches;
@@ -96,7 +97,47 @@ async function wave(n,action,reason){
   await wait(85)
  }
 }
+let local=false,recalibrate=false;
+async function instant(n,action,track){
+ const surface=document.createElement('canvas');surface.width=surface.height=112;
+ const ctx=surface.getContext('2d',{willReadFrequently:true});
+ ctx.translate(112,0);ctx.scale(-1,1);
+ let reference,last='',since=0,locked='',seen=Date.now(),calibrateAt=seen+1400,orientation=0;
+ local=true;monitor.classList.add('instant');
+ state.textContent='请先移开手，固定手机';
+ while(n===version){
+  if(!stream?.active)throw Error('摄像头已断开');
+  if(document.hidden){recalibrate=true;seen=Date.now();await wait(200);continue}
+  if(cam.paused)await limit(cam.play(),3000,'相机画面中断');
+  if(cam.readyState>=2&&cam.videoWidth){
+   const w=cam.videoWidth,h=cam.videoHeight,size=Math.min(w,h);
+   seen=Date.now();
+   if(recalibrate||orientation&&orientation!==w){
+    reference=null;calibrateAt=seen+1300;recalibrate=false;track(null);locked=last='';
+    state.textContent='请先移开手，固定手机'
+   }
+   orientation=w;
+   ctx.drawImage(cam,(w-size)/2,(h-size)/2,size,size,0,0,112,112);
+   if(seen>=calibrateAt){
+    const frame=ctx.getImageData(0,0,112,112).data;
+    if(!reference){reference=frame;active=true;loading=false;window.dispatchEvent(new Event('handsready'))}
+    const hand=outline(frame,reference);
+    const sign=hand?.sign||'';
+    if(sign!==last){since=seen;last=sign}
+    const duration=seen-since;
+    const stable=sign&&sign!=='rest'&&duration>=260;
+    track(stable?{left:null,right:hand}:null);
+    const label={open:'张掌',victory:'比 V',fist:'握拳',rest:'请分开手指'};
+    state.textContent=hand==='reset'?'画面变动，请重新校准':!hand?'就绪 · 请举起一只手':label[sign]+(stable?' ✓':'');
+    if(!sign&&duration>280)locked='';
+    if(stable&&duration>=540&&locked!==sign&&action(sign)!==false)locked=sign
+   }
+  }else if(Date.now()-seen>5000)throw Error('相机画面中断');
+  await wait(70)
+ }
+}
 export const media={
+ mobile,get local(){return local},calibrate(){recalibrate=true},
  cam,get simple(){return simple},get active(){return active},get loading(){return loading},
  async start(){
   if(pending)return pending;
@@ -110,7 +151,7 @@ export const media={
  },
  stop(){
   if(loading&&model){const stale=model;model=null;try{stale.close()?.catch(()=>{})}catch{}}
-  version++;simple=false;monitor.classList?.remove("wave");active=loading=false;controller?.abort();pending=null;monitor.hidden=true;stream?.getTracks().forEach(t=>t.stop());stream=null;cam.srcObject=null
+  version++;local=recalibrate=simple=false;monitor.classList?.remove('instant');monitor.classList?.remove("wave");active=loading=false;controller?.abort();pending=null;monitor.hidden=true;stream?.getTracks().forEach(t=>t.stop());stream=null;cam.srcObject=null
  },
  async track(action,track,fail,quick=false){
   if(active||loading)return;
@@ -121,11 +162,12 @@ export const media={
   try{
    await media.start();
    if(n!==version)return;
+   if(quick==='local'){await instant(n,action,track);return}
    if(quick){await wave(n,action,'已开启');return}
    if(mobile&&!model){
     const probe=document.createElement('canvas');
     const gl=probe.getContext('webgl2')||probe.getContext('webgl');
-    if(!gl){await wave(n,action,'图形受限');return}
+    if(!gl){await instant(n,action,track);return}
     gl.getExtension('WEBGL_lose_context')?.loseContext()
    }
    state.textContent='连接手势组件';phase='手势组件加载失败';
@@ -134,7 +176,7 @@ export const media={
    }),15000,'手势组件加载超时');
    if(n!==version)return;
    if(!model){
-    if(mobile)await limit(prepare(n,controller.signal,urls),45000,'模型下载超时');
+    if(mobile)await limit(prepare(n,controller.signal,urls),22000,'模型下载超时');
     if(n!==version)return;
     phase='识别引擎启动失败';
     model=new window.Hands({locateFile:name=>urls[name]||asset(name)});
@@ -172,7 +214,7 @@ export const media={
       if(input.width!==w||input.height!==h){input.width=w;input.height=h}
       ctx.drawImage(cam,0,0,w,h)
      }
-     await limit(model.send({image:input}),active?8500:mobile?18000:55000,active?'识别中断':'识别启动超时');
+     await limit(model.send({image:input}),active?8500:mobile?9000:55000,active?'识别中断':'识别启动超时');
      if(n!==version)return;
      if(!active)throw Error('未收到识别结果');
      phase='识别中断';lastFrame=Date.now()
@@ -184,10 +226,10 @@ export const media={
    const failed=model;model=null;
    controller.abort();release();
    try{failed?.close()?.catch(()=>{})}catch{}
-   if(mobile&&stream?.active&&!simple&&phase!=='无法启动相机'){
+   if(mobile&&stream?.active&&!local&&!simple&&phase!=='无法启动相机'){
     try{
      track(null);active=false;
-     await wave(n,action,String(err.message).includes('下载')?'下载未完成':'识别受限');return
+     await instant(n,action,track);return
     }catch{if(n!==version)return}
    }
    media.stop();

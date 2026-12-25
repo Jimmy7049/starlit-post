@@ -14,7 +14,7 @@ export function materials(assets){
  const noise=c.createImageData(512,512);
  for(let i=0;i<noise.data.length;i+=4){
   const x=i/4%512,y=Math.floor(i/2048),v=232+rand()*30+Math.sin(.06136*x+Math.cos(.07363*y))*4+Math.sin(.02454*y)*6;
-  noise.data.set([v,v,v,255],i)
+  noise.data[i]=noise.data[i+1]=noise.data[i+2]=v;noise.data[i+3]=255
  }c.putImageData(noise,0,0);save();
  rect(0,0,512,512,'#711d16');outline(11,'#d7954f',12);outline(26,'#ffc77f',4);
  c.textAlign='center';c.fillStyle='#fff1b7';
@@ -51,15 +51,17 @@ export function materials(assets){
  save();
 
  const pixels=surf=>surf.getContext('2d').getImageData(0,0,512,512).data;
+ const waveY=Array.from({length:512},(_,y)=>Math.sin(.049*y));
  const timber=pixels(assets.pine),powder=pixels(assets.snow);
  for(let i=0;i<timber.length;i+=4){
   const x=(i/4)%512,y=i>>11;
   const grain=(rand()-.5)*13+4*Math.sin(y*.57+Math.sin(x*.049+y*.025)*2);
   const t=timber[i]*.65+timber[i+1]*.35;
   const frost=powder[i]*.62+powder[i+1]*.38;
+  const frostBase=38+frost*.90+4*Math.cos(x*.06136+waveY[y]);
   for(let j=0;j<3;j++){
    images[0][i+j]=49+1.19*t+grain;
-   images[1][i+j]=38+frost*.90+(rand()-.5)*15+4*Math.cos(x*.06136+Math.sin(y*.049));
+   images[1][i+j]=frostBase+(rand()-.5)*15;
    images[5][i+j]*=.42+timber[i]*.0038
   }
  }

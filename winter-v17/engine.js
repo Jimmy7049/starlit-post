@@ -3,8 +3,8 @@ import {decor,bloom} from './atmosphere.js';
 import {fire} from './fire.js';
 import {gpu} from './gpu.js';
 import {PerspectiveCamera} from './three.js';
-import {materials,rng} from './textures.js';
-import {village} from './village.js';
+import {materials,rng} from './textures.js?v=19';
+import {village} from './village.js?v=19';
 const rand=rng(391),tau=Math.PI*2;
 function sprite(hex){
  const s=document.createElement('canvas');s.width=s.height=96;
@@ -12,8 +12,11 @@ function sprite(hex){
  g.addColorStop(0,'#fffbce');g.addColorStop(.09,hex+'dd');g.addColorStop(.2,hex+'65');g.addColorStop(.43,hex+'20');g.addColorStop(1,hex+'00');c.fillStyle=g;c.fillRect(0,0,96,96);return s
 }
 export async function engine(screen){
- const [response,assets]=await Promise.all([fetch('./raster.wasm'),decor()]);const veil=bloom();
- const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{env:{abort(){throw Error('renderer')}}});
+ const [result,assets]=await Promise.all([fetch('./raster.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b,{env:{abort(){throw Error('renderer')}}})),decor()]);
+ const {instance}=result,veil=bloom();
+ const loading=document.getElementById('loading');
+ if(loading)loading.textContent='正在布置木屋…';
+ await new Promise(r=>setTimeout(r,0));
  const lib=instance.exports,mesh=village(),ctx=screen.getContext('2d'),skyMap=assets.horizon;
  const background=document.createElement('canvas');background.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';screen.before(background);
  const skyCtx=background.getContext('2d',{alpha:false});let orientation='';
@@ -29,8 +32,14 @@ export async function engine(screen){
  const images=materials(assets);
  let hardware=null;
  try{hardware=gpu(mesh,images)}catch(e){console.warn('Using software renderer',e)}
- const wall=stream(mesh.staticMesh),gate=stream(mesh.door),atlas=lib.alloc(10*1048576),matrix=lib.alloc(64);
- images.forEach((im,i)=>new Uint8Array(lib.memory.buffer,atlas+(i<<20),1048576).set(im));
+ let wall,gate,atlas,matrix;
+ function initSoftware(){
+  if(wall)return;
+  wall=stream(mesh.staticMesh);gate=stream(mesh.door);atlas=lib.alloc(10*1048576);matrix=lib.alloc(64);
+  images.forEach((im,i)=>new Uint8Array(lib.memory.buffer,atlas+(i<<20),1048576).set(im));
+  images.length=0
+ }
+
  let pixels=0,depth=0,max=0,buffer,zbuf,frame,W,H,F,scale,view,signature;
  const temp=document.createElement('canvas'),layer=temp.getContext('2d');
  const flakes=Array.from({length:2180},()=>[rand()*38-19,rand()*12,rand()*38-19,rand()*.56+.58,rand()*tau]);
@@ -47,16 +56,18 @@ export async function engine(screen){
   scale=Math.min(1.5,devicePixelRatio,Math.sqrt((moving?(hardware?1250000:310000):1780000)/(W*H)));
   if(hardware)hardware.resize(Math.round(W*scale),Math.round(H*scale));
   temp.width=Math.round(W*scale);temp.height=Math.round(H*scale);
+  cam.aspect=W/H;cam.fov=field(cam.position.z);cam.updateProjectionMatrix();
+  F=H*.5*cam.projectionMatrix.elements[5];signature=null;
+  if(hardware)return;
+  initSoftware();
   const count=temp.width*temp.height;
   if(count>max){
-   max=Math.max(1850000,count);
+   max=Math.max(1780000,count);
    if(!pixels){pixels=lib.alloc(max*4);depth=lib.alloc(max*4)}
   }
   buffer=new Uint8ClampedArray(lib.memory.buffer,pixels,count*4);
   zbuf=new Float32Array(lib.memory.buffer,depth,count);
   frame=new ImageData(buffer,temp.width,temp.height);
-  cam.aspect=W/H;cam.fov=field(cam.position.z);cam.updateProjectionMatrix();
-  F=H*.5*cam.projectionMatrix.elements[5];signature=null
  }
  let inRide=false,lastChanged=0,quick=false;resize();addEventListener('resize',()=>{quick=inRide;resize(quick)});
  let X,Y,D;
@@ -121,6 +132,7 @@ export async function engine(screen){
   const refresh=id!==signature;
   if(hardware&&refresh){
    try{if(!hardware.draw(cam,angle,light,t,F*scale))hardware=null}catch{hardware=null}
+   if(!hardware)resize(quick);
    if(hardware){
     // Cache the opaque geometry while the viewer is still. Keep particles live.
     layer.clearRect(0,0,temp.width,temp.height);
@@ -227,7 +239,7 @@ export async function engine(screen){
   // Ray cast against interactive bounding boxes and use depth to reject hidden props.
   const dx=(px-W/2)/F,dy=(H/2-py)/F,e=cam.matrixWorld.elements;
   const ray=[0,1,2].map(i=>e[i]*dx+e[i+4]*dy-e[i+8]);
-  const origin=p.toArray(),depth=zbuf[Math.floor(py*scale)*temp.width+Math.floor(px*scale)];
+  const origin=p.toArray(),depth=zbuf?.[Math.floor(py*scale)*temp.width+Math.floor(px*scale)];
   let selected=null,nearest=hardware?hardware.visibleDepth(dx,dy,cam)+.35:depth>0?1/depth+.35:64;
   for(let [id,min,max] of (p.z<0?[
    ['hearth',[-4.14,.3,-9.45],[-.83,3.66,-7.35]],

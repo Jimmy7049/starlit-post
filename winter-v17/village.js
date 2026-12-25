@@ -1,6 +1,6 @@
 import {buildPark} from './rails.js';
 import {cabin} from './cabin.js';
-import {rng} from './textures.js';
+import {rng} from "./textures.js?v=19";
 const tau=Math.PI*2,sin=Math.sin,cos=Math.cos,rand=rng(2512);
 const white=0xffffff;
 function color(hex,v=1){return [((hex>>16)&255)*v,((hex>>8)&255)*v,(hex&255)*v]}

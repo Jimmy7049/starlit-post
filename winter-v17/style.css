@@ -520,3 +520,10 @@ body:has(#gesture[title="取消开启"]) #recenter{display:none}
 #quickWave{display:block;margin:13px auto 0;padding:9px 15px;color:#ffe1a0;font-size:14px}
 #monitor.wave #recenter,#waveGuide{display:none}
 #monitor.wave #waveGuide{display:block;color:#ffe1a0;padding:5px 0;border-top:1px solid #ffffff38;font-size:12px}
+#handOptions button{padding:10px 8px;color:#ffdf9d;font-size:14px;margin:8px 0 0}
+#monitor.instant{width:clamp(132px,38vw,175px);font-size:12px}
+#monitor.instant #cam{aspect-ratio:1;object-fit:cover;outline:1px solid #f9d489}
+#monitor.instant #state{padding:5px 1px;color:#fff0c4}
+#monitor.instant #recenter{display:block}
+#playPark[aria-busy=true]{opacity:.6}
+@media(max-height:450px){#monitor.instant{width:115px;top:56px}}

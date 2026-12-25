@@ -1,5 +1,5 @@
 import * as T from './three.js';
-import {engine} from './engine.js';
+import {engine} from './engine.js?v=19';
 import {walker,clamp,mix,delta} from './walk.js';
 import {arms} from './arms.js';
 const $=id=>document.getElementById(id),rand=Math.random,tau=Math.PI*2;
@@ -78,7 +78,7 @@ function frame(now){
  const r=poses?.right,driving=r?.sign==='fist'&&!state.warm&&state.roast<0;
  if(scene==='home'){
   if(!modal&&!opening){
-   const drift=driving?origin-r.x:0;
+   const drift=driving?(r.local ? .5 : origin)-r.x:0;
    const turnRate=Math.sign(drift)*clamp((Math.abs(drift)-.095)*5);
    const back=driving&&r.y>.76;
    walk.setHand(driving?(back?-.68:walk.gate?0:1):0,turnRate);
